@@ -29,6 +29,7 @@ $bad_cap    = isset( $bad_cap ) ? (string) $bad_cap : '';
 $needs_step_up = ! empty( $needs_step_up );
 $confirmed     = ! empty( $confirmed );
 $step_up_error = isset( $step_up_error ) ? (string) $step_up_error : '';
+$sigil_scroll  = count( $roles ) > 15 ? ' style="max-height:22em;overflow-y:auto;border:1px solid #c3c4c7;padding:8px 12px;margin-bottom:8px;max-width:40em;" tabindex="0"' : '';
 ?>
 <div class="wrap">
 	<h1><?php echo esc_html__( 'Sigil', 'sigil-2fa' ); ?></h1>
@@ -127,17 +128,19 @@ $step_up_error = isset( $step_up_error ) ? (string) $step_up_error : '';
 								<strong><?php echo esc_html__( 'All users', 'sigil-2fa' ); ?></strong>
 							</label>
 							<p class="description" style="margin:0 0 8px 24px;"><?php echo esc_html__( 'Includes roles added later, such as by WooCommerce or an SEO plugin. Application passwords are controlled separately, per role, under Disable application passwords.', 'sigil-2fa' ); ?></p>
+							<div<?php echo $sigil_scroll; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?>>
 							<?php foreach ( $roles as $role_slug => $role_obj ) : ?>
 								<?php
 								$role_slug  = (string) $role_slug;
 								$role_label = is_array( $role_obj ) && isset( $role_obj['name'] ) ? translate_user_role( $role_obj['name'] ) : $role_slug;
 								$checked    = ! empty( $policy['roles'][ $role_slug ] );
 								?>
-								<label style="display:block;margin-bottom:4px;">
+								<label style="display:flex;align-items:flex-start;gap:2px;margin-bottom:4px;overflow-wrap:anywhere;">
 									<input type="checkbox" name="sigil_policy[roles][<?php echo esc_attr( $role_slug ); ?>]" value="1" <?php checked( $checked ); ?> />
 									<?php echo esc_html( $role_label ); ?>
 								</label>
 							<?php endforeach; ?>
+							</div>
 						</fieldset>
 					<?php endif; ?>
 				</td>
@@ -237,17 +240,19 @@ $step_up_error = isset( $step_up_error ) ? (string) $step_up_error : '';
 						<p class="description"><?php echo esc_html__( 'No roles found.', 'sigil-2fa' ); ?></p>
 					<?php else : ?>
 						<fieldset>
+							<div<?php echo $sigil_scroll; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?>>
 							<?php foreach ( $roles as $role_slug => $role_obj ) : ?>
 								<?php
 								$role_slug  = (string) $role_slug;
 								$role_label = is_array( $role_obj ) && isset( $role_obj['name'] ) ? translate_user_role( $role_obj['name'] ) : $role_slug;
 								$checked    = ! empty( $policy['block_app_passwords'][ $role_slug ] );
 								?>
-								<label style="display:block;margin-bottom:4px;">
+								<label style="display:flex;align-items:flex-start;gap:2px;margin-bottom:4px;overflow-wrap:anywhere;">
 									<input type="checkbox" name="sigil_policy[block_app_passwords][<?php echo esc_attr( $role_slug ); ?>]" value="1" <?php checked( $checked ); ?> />
 									<?php echo esc_html( $role_label ); ?>
 								</label>
 							<?php endforeach; ?>
+							</div>
 						</fieldset>
 						<p class="description">
 							<?php echo esc_html__( 'Blocks creating and using application passwords for the selected roles. Use this when interactive 2FA alone is not enough for that role.', 'sigil-2fa' ); ?>
@@ -273,16 +278,18 @@ $step_up_error = isset( $step_up_error ) ? (string) $step_up_error : '';
 							<legend class="screen-reader-text"><?php echo esc_html__( 'Roles that may trust a device', 'sigil-2fa' ); ?></legend>
 							<p class="description"><?php echo esc_html__( 'Roles that may trust a device. Leave all unticked to allow every role.', 'sigil-2fa' ); ?></p>
 							<?php $trusted_roles = (array) \Sigil\Network::get_option( \Sigil\Trusted_Devices::OPTION_ROLES, array() ); ?>
+							<div<?php echo $sigil_scroll; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?>>
 							<?php foreach ( $roles as $role_slug => $role_obj ) : ?>
 								<?php
 								$role_slug  = (string) $role_slug;
 								$role_label = is_array( $role_obj ) && isset( $role_obj['name'] ) ? translate_user_role( $role_obj['name'] ) : $role_slug;
 								?>
-								<label style="display:block;margin-bottom:4px;">
+								<label style="display:flex;align-items:flex-start;gap:2px;margin-bottom:4px;overflow-wrap:anywhere;">
 									<input type="checkbox" name="sigil_trusted_roles[<?php echo esc_attr( $role_slug ); ?>]" value="1" <?php checked( ! empty( $trusted_roles[ $role_slug ] ) ); ?> />
 									<?php echo esc_html( $role_label ); ?>
 								</label>
 							<?php endforeach; ?>
+							</div>
 						</fieldset>
 					<?php endif; ?>
 					<p class="description">
