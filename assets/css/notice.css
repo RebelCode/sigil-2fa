@@ -40,6 +40,7 @@
 	font-weight: 600;
 	line-height: 1.4;
 	color: var(--sigil-ink);
+	text-wrap: balance;
 }
 
 .sigil-notice .sigil-notice__body p {

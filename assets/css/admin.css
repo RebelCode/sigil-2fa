@@ -83,6 +83,21 @@
 	background: var(--sigil-muted);
 }
 
+@media (max-width: 600px) {
+	.sigil-enrol__tabs ul {
+		flex-direction: column;
+		gap: 0;
+	}
+
+	.sigil-enrol__tab {
+		display: flex;
+	}
+
+	.sigil-enrol__tab.is-active {
+		box-shadow: inset 3px 0 var(--wp-admin-theme-color, currentColor);
+	}
+}
+
 .sigil-enrol__badge {
 	font-size: 10px;
 	line-height: 1.5;
