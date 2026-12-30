@@ -1215,43 +1215,43 @@ msgstr "Importación finalizada."
 
 #. translators: %d: number of users
 #: templates/import.php:67
-msgid "Users with data to look at: %d"
-msgstr "Usuarios con datos que revisar: %d"
+msgid "Users with data to look at: %s"
+msgstr "Usuarios con datos que revisar: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:69
-msgid "Not using it (skipped): %d"
-msgstr "No lo utilizan (omitidos): %d"
+msgid "Not using it (skipped): %s"
+msgstr "No lo utilizan (omitidos): %s"
 
 #. translators: %d: number of users
 #: templates/import.php:71
-msgid "Email codes set up: %d"
-msgstr "Códigos por correo electrónico configurados: %d"
+msgid "Email codes set up: %s"
+msgstr "Códigos por correo electrónico configurados: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:73
-msgid "Authenticator apps imported: %d"
-msgstr "Aplicaciones de autenticación importadas: %d"
+msgid "Authenticator apps imported: %s"
+msgstr "Aplicaciones de autenticación importadas: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:75
-msgid "Users with passkeys imported: %d"
-msgstr "Usuarios con claves de acceso importadas: %d"
+msgid "Users with passkeys imported: %s"
+msgstr "Usuarios con claves de acceso importadas: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:77
-msgid "Backup code sets imported: %d"
-msgstr "Conjuntos de códigos de recuperación importados: %d"
+msgid "Backup code sets imported: %s"
+msgstr "Conjuntos de códigos de recuperación importados: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:79
-msgid "Users with a method already in Sigil: %d"
-msgstr "Usuarios que ya tienen un método en Sigil: %d"
+msgid "Users with a method already in Sigil: %s"
+msgstr "Usuarios que ya tienen un método en Sigil: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:81
-msgid "Need attention, still protected by the other plugin: %d"
-msgstr "Requieren atención, siguen protegidos por el otro plugin: %d"
+msgid "Need attention, still protected by the other plugin: %s"
+msgstr "Requieren atención, siguen protegidos por el otro plugin: %s"
 
 #: templates/import.php:94
 msgid "User"
@@ -1280,8 +1280,10 @@ msgstr "Política de WP 2FA"
 
 #. translators: 1: comma-separated role names, 2: number of days
 #: templates/import.php:140
-msgid "WP 2FA requires two-factor for these roles: %1$s, with %2$d days to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
-msgstr "WP 2FA exige la autenticación de dos factores para estos roles: %1$s, con %2$d días para configurarla. Al aplicarla, se activa el mismo requisito en Sigil para esos roles. No cambia nada hasta que lo decidas."
+msgid "WP 2FA requires two-factor for these roles: %1$s, with %2$d day to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
+msgid_plural "WP 2FA requires two-factor for these roles: %1$s, with %2$d days to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
+msgstr[0] "WP 2FA exige la autenticación de dos factores para estos roles: %1$s, con %2$d día para configurarla. Al aplicarla, se activa el mismo requisito en Sigil para esos roles. No cambia nada hasta que lo decidas."
+msgstr[1] "WP 2FA exige la autenticación de dos factores para estos roles: %1$s, con %2$d días para configurarla. Al aplicarla, se activa el mismo requisito en Sigil para esos roles. No cambia nada hasta que lo decidas."
 
 #: templates/import.php:150
 msgid "Apply WP 2FA policy to Sigil"
@@ -1517,3 +1519,14 @@ msgstr "Cada pausa del mismo día dura el doble que la anterior, hasta la pausa 
 #, php-format
 msgid "Code on this site changes these numbers through the %s filter, which takes priority over what is saved here."
 msgstr "Hay código en este sitio que cambia estos valores con el filtro %s, que tiene prioridad sobre lo que se guarda aquí."
+
+#: includes/class-frontend.php
+msgid "Sign in"
+msgstr "Acceder"
+
+#. translators: 1: number of users not shown, 2: WP-CLI command
+#: templates/import.php
+msgid "And %1$s more user. To list everyone, run: %2$s"
+msgid_plural "And %1$s more users. To list everyone, run: %2$s"
+msgstr[0] "Y %1$s usuario más. Para verlos todos, ejecuta: %2$s"
+msgstr[1] "Y %1$s usuarios más. Para verlos todos, ejecuta: %2$s"

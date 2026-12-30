@@ -1215,43 +1215,43 @@ msgstr "Importação concluída."
 
 #. translators: %d: number of users
 #: templates/import.php:67
-msgid "Users with data to look at: %d"
-msgstr "Usuários com dados para analisar: %d"
+msgid "Users with data to look at: %s"
+msgstr "Usuários com dados para analisar: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:69
-msgid "Not using it (skipped): %d"
-msgstr "Não usam (ignorados): %d"
+msgid "Not using it (skipped): %s"
+msgstr "Não usam (ignorados): %s"
 
 #. translators: %d: number of users
 #: templates/import.php:71
-msgid "Email codes set up: %d"
-msgstr "Códigos por email configurados: %d"
+msgid "Email codes set up: %s"
+msgstr "Códigos por email configurados: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:73
-msgid "Authenticator apps imported: %d"
-msgstr "Aplicativos autenticadores importados: %d"
+msgid "Authenticator apps imported: %s"
+msgstr "Aplicativos autenticadores importados: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:75
-msgid "Users with passkeys imported: %d"
-msgstr "Usuários com passkeys importadas: %d"
+msgid "Users with passkeys imported: %s"
+msgstr "Usuários com passkeys importadas: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:77
-msgid "Backup code sets imported: %d"
-msgstr "Conjuntos de códigos de recuperação importados: %d"
+msgid "Backup code sets imported: %s"
+msgstr "Conjuntos de códigos de recuperação importados: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:79
-msgid "Users with a method already in Sigil: %d"
-msgstr "Usuários com um método já no Sigil: %d"
+msgid "Users with a method already in Sigil: %s"
+msgstr "Usuários com um método já no Sigil: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:81
-msgid "Need attention, still protected by the other plugin: %d"
-msgstr "Precisam de atenção, ainda protegidos pelo outro plugin: %d"
+msgid "Need attention, still protected by the other plugin: %s"
+msgstr "Precisam de atenção, ainda protegidos pelo outro plugin: %s"
 
 #: templates/import.php:94
 msgid "User"
@@ -1280,8 +1280,10 @@ msgstr "Política do WP 2FA"
 
 #. translators: 1: comma-separated role names, 2: number of days
 #: templates/import.php:140
-msgid "WP 2FA requires two-factor for these roles: %1$s, with %2$d days to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
-msgstr "O WP 2FA exige autenticação de dois fatores para estes papéis: %1$s, com %2$d dias para configurá-la. Ao aplicá-la, a exigência do Sigil é ativada para os mesmos papéis. Nada muda até você decidir."
+msgid "WP 2FA requires two-factor for these roles: %1$s, with %2$d day to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
+msgid_plural "WP 2FA requires two-factor for these roles: %1$s, with %2$d days to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
+msgstr[0] "O WP 2FA exige autenticação de dois fatores para estes papéis: %1$s, com %2$d dia para configurá-la. Ao aplicá-la, a exigência do Sigil é ativada para os mesmos papéis. Nada muda até você decidir."
+msgstr[1] "O WP 2FA exige autenticação de dois fatores para estes papéis: %1$s, com %2$d dias para configurá-la. Ao aplicá-la, a exigência do Sigil é ativada para os mesmos papéis. Nada muda até você decidir."
 
 #: templates/import.php:150
 msgid "Apply WP 2FA policy to Sigil"
@@ -1517,3 +1519,14 @@ msgstr "Cada pausa no mesmo dia dura o dobro da anterior, até a pausa mais long
 #, php-format
 msgid "Code on this site changes these numbers through the %s filter, which takes priority over what is saved here."
 msgstr "Um código neste site altera esses valores pelo filtro %s, que tem prioridade sobre o que é salvo aqui."
+
+#: includes/class-frontend.php
+msgid "Sign in"
+msgstr "Entrar"
+
+#. translators: 1: number of users not shown, 2: WP-CLI command
+#: templates/import.php
+msgid "And %1$s more user. To list everyone, run: %2$s"
+msgid_plural "And %1$s more users. To list everyone, run: %2$s"
+msgstr[0] "E mais %1$s usuário. Para listar todos, execute: %2$s"
+msgstr[1] "E mais %1$s usuários. Para listar todos, execute: %2$s"

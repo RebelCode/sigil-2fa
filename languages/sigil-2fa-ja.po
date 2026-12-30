@@ -1208,43 +1208,43 @@ msgstr "インポートが完了しました。"
 
 #. translators: %d: number of users
 #: templates/import.php:67
-msgid "Users with data to look at: %d"
-msgstr "データのあるユーザー: %d"
+msgid "Users with data to look at: %s"
+msgstr "データのあるユーザー: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:69
-msgid "Not using it (skipped): %d"
-msgstr "未使用のためスキップ: %d"
+msgid "Not using it (skipped): %s"
+msgstr "未使用のためスキップ: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:71
-msgid "Email codes set up: %d"
-msgstr "設定済みのメールコード: %d"
+msgid "Email codes set up: %s"
+msgstr "設定済みのメールコード: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:73
-msgid "Authenticator apps imported: %d"
-msgstr "インポートした認証アプリ: %d"
+msgid "Authenticator apps imported: %s"
+msgstr "インポートした認証アプリ: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:75
-msgid "Users with passkeys imported: %d"
-msgstr "インポートしたパスキーを持つユーザー: %d"
+msgid "Users with passkeys imported: %s"
+msgstr "インポートしたパスキーを持つユーザー: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:77
-msgid "Backup code sets imported: %d"
-msgstr "インポートしたリカバリコードのセット: %d"
+msgid "Backup code sets imported: %s"
+msgstr "インポートしたリカバリコードのセット: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:79
-msgid "Users with a method already in Sigil: %d"
-msgstr "Sigil にすでに認証方法があるユーザー: %d"
+msgid "Users with a method already in Sigil: %s"
+msgstr "Sigil にすでに認証方法があるユーザー: %s"
 
 #. translators: %d: number of users
 #: templates/import.php:81
-msgid "Need attention, still protected by the other plugin: %d"
-msgstr "要対応、他のプラグインで引き続き保護されているユーザー: %d"
+msgid "Need attention, still protected by the other plugin: %s"
+msgstr "要対応、他のプラグインで引き続き保護されているユーザー: %s"
 
 #: templates/import.php:94
 msgid "User"
@@ -1273,8 +1273,9 @@ msgstr "WP 2FA のポリシー"
 
 #. translators: 1: comma-separated role names, 2: number of days
 #: templates/import.php:140
-msgid "WP 2FA requires two-factor for these roles: %1$s, with %2$d days to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
-msgstr "WP 2FA では、次のロールに2要素認証が必須です: %1$s (設定期間は%2$d日)。適用すると、Sigil でも同じロールの必須設定が有効になります。操作するまで何も変更されません。"
+msgid "WP 2FA requires two-factor for these roles: %1$s, with %2$d day to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
+msgid_plural "WP 2FA requires two-factor for these roles: %1$s, with %2$d days to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
+msgstr[0] "WP 2FA では、次のロールに2要素認証が必須です: %1$s (設定期間は%2$d日)。適用すると、Sigil でも同じロールの必須設定が有効になります。操作するまで何も変更されません。"
 
 #: templates/import.php:150
 msgid "Apply WP 2FA policy to Sigil"
@@ -1509,3 +1510,13 @@ msgstr "同じ日に停止が繰り返されるたびに停止時間は前回の
 #, php-format
 msgid "Code on this site changes these numbers through the %s filter, which takes priority over what is saved here."
 msgstr "このサイトのコードが %s フィルターでこれらの値を変更しており、ここで保存した値より優先されます。"
+
+#: includes/class-frontend.php
+msgid "Sign in"
+msgstr "ログイン"
+
+#. translators: 1: number of users not shown, 2: WP-CLI command
+#: templates/import.php
+msgid "And %1$s more user. To list everyone, run: %2$s"
+msgid_plural "And %1$s more users. To list everyone, run: %2$s"
+msgstr[0] "ほか %1$s 人。全員を一覧表示するには次を実行: %2$s"

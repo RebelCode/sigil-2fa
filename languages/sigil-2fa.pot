@@ -1322,49 +1322,49 @@ msgstr ""
 #. translators: %d: number of users
 #: templates/import.php:67
 #, php-format
-msgid "Users with data to look at: %d"
+msgid "Users with data to look at: %s"
 msgstr ""
 
 #. translators: %d: number of users
 #: templates/import.php:69
 #, php-format
-msgid "Not using it (skipped): %d"
+msgid "Not using it (skipped): %s"
 msgstr ""
 
 #. translators: %d: number of users
 #: templates/import.php:71
 #, php-format
-msgid "Email codes set up: %d"
+msgid "Email codes set up: %s"
 msgstr ""
 
 #. translators: %d: number of users
 #: templates/import.php:73
 #, php-format
-msgid "Authenticator apps imported: %d"
+msgid "Authenticator apps imported: %s"
 msgstr ""
 
 #. translators: %d: number of users
 #: templates/import.php:75
 #, php-format
-msgid "Users with passkeys imported: %d"
+msgid "Users with passkeys imported: %s"
 msgstr ""
 
 #. translators: %d: number of users
 #: templates/import.php:77
 #, php-format
-msgid "Backup code sets imported: %d"
+msgid "Backup code sets imported: %s"
 msgstr ""
 
 #. translators: %d: number of users
 #: templates/import.php:79
 #, php-format
-msgid "Users with a method already in Sigil: %d"
+msgid "Users with a method already in Sigil: %s"
 msgstr ""
 
 #. translators: %d: number of users
 #: templates/import.php:81
 #, php-format
-msgid "Need attention, still protected by the other plugin: %d"
+msgid "Need attention, still protected by the other plugin: %s"
 msgstr ""
 
 #: templates/import.php:94
@@ -1396,8 +1396,10 @@ msgstr ""
 #. translators: 1: comma-separated role names, 2: number of days
 #: templates/import.php:140
 #, php-format
-msgid "WP 2FA requires two-factor for these roles: %1$s, with %2$d days to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
-msgstr ""
+msgid "WP 2FA requires two-factor for these roles: %1$s, with %2$d day to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
+msgid_plural "WP 2FA requires two-factor for these roles: %1$s, with %2$d days to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
+msgstr[0] ""
+msgstr[1] ""
 
 #: templates/import.php:150
 msgid "Apply WP 2FA policy to Sigil"
@@ -1622,3 +1624,14 @@ msgstr ""
 #: templates/settings.php:326
 msgid "Save settings"
 msgstr ""
+
+#: includes/class-frontend.php
+msgid "Sign in"
+msgstr ""
+
+#. translators: 1: number of users not shown, 2: WP-CLI command
+#: templates/import.php
+msgid "And %1$s more user. To list everyone, run: %2$s"
+msgid_plural "And %1$s more users. To list everyone, run: %2$s"
+msgstr[0] ""
+msgstr[1] ""

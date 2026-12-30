@@ -64,31 +64,32 @@ $what = array(
 			<?php
 			$lines = array(
 				/* translators: %d: number of users */
-				'users'     => __( 'Users with data to look at: %d', 'sigil-2fa' ),
+				'users'     => __( 'Users with data to look at: %s', 'sigil-2fa' ),
 				/* translators: %d: number of users */
-				'not_using' => __( 'Not using it (skipped): %d', 'sigil-2fa' ),
+				'not_using' => __( 'Not using it (skipped): %s', 'sigil-2fa' ),
 				/* translators: %d: number of users */
-				'email'     => __( 'Email codes set up: %d', 'sigil-2fa' ),
+				'email'     => __( 'Email codes set up: %s', 'sigil-2fa' ),
 				/* translators: %d: number of users */
-				'totp'      => __( 'Authenticator apps imported: %d', 'sigil-2fa' ),
+				'totp'      => __( 'Authenticator apps imported: %s', 'sigil-2fa' ),
 				/* translators: %d: number of users */
-				'passkey'   => __( 'Users with passkeys imported: %d', 'sigil-2fa' ),
+				'passkey'   => __( 'Users with passkeys imported: %s', 'sigil-2fa' ),
 				/* translators: %d: number of users */
-				'backup'    => __( 'Backup code sets imported: %d', 'sigil-2fa' ),
+				'backup'    => __( 'Backup code sets imported: %s', 'sigil-2fa' ),
 				/* translators: %d: number of users */
-				'already'   => __( 'Users with a method already in Sigil: %d', 'sigil-2fa' ),
+				'already'   => __( 'Users with a method already in Sigil: %s', 'sigil-2fa' ),
 				/* translators: %d: number of users */
-				'attention' => __( 'Need attention, still protected by the other plugin: %d', 'sigil-2fa' ),
+				'attention' => __( 'Need attention, still protected by the other plugin: %s', 'sigil-2fa' ),
 			);
 			foreach ( $lines as $key => $format ) :
 				?>
-				<li><?php echo esc_html( sprintf( $format, (int) ( $counts[ $key ] ?? 0 ) ) ); ?></li>
+				<li><?php echo esc_html( sprintf( $format, number_format_i18n( (int) ( $counts[ $key ] ?? 0 ) ) ) ); ?></li>
 			<?php endforeach; ?>
 		</ul>
 	</div>
 
 	<?php if ( array() !== $rows ) : ?>
-		<table class="widefat striped" style="max-width:960px;margin-top:12px;">
+		<div style="max-width:960px;margin-top:12px;overflow-x:auto;" tabindex="0">
+		<table class="widefat striped">
 			<thead>
 				<tr>
 					<th><?php echo esc_html__( 'User', 'sigil-2fa' ); ?></th>
@@ -97,7 +98,7 @@ $what = array(
 				</tr>
 			</thead>
 			<tbody>
-				<?php foreach ( $rows as $row ) : ?>
+				<?php foreach ( array_slice( $rows, 0, 50 ) as $row ) : ?>
 					<tr>
 						<td><?php echo esc_html( sprintf( '%s (#%d)', (string) ( $row['login'] ?? '' ), (int) ( $row['user_id'] ?? 0 ) ) ); ?></td>
 						<td><?php echo esc_html( implode( ', ', array_merge( (array) ( $row['imported'] ?? array() ), (array) ( $row['already'] ?? array() ) ) ) ); ?></td>
@@ -118,6 +119,21 @@ $what = array(
 				<?php endforeach; ?>
 			</tbody>
 		</table>
+		</div>
+		<?php if ( count( $rows ) > 50 ) : ?>
+			<p style="max-width:720px;">
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: 1: number of users not shown, 2: WP-CLI command */
+						_n( 'And %1$s more user. To list everyone, run: %2$s', 'And %1$s more users. To list everyone, run: %2$s', count( $rows ) - 50, 'sigil-2fa' ),
+						number_format_i18n( count( $rows ) - 50 ),
+						'wp sigil import ' . $slug . ' --dry-run'
+					)
+				);
+				?>
+			</p>
+		<?php endif; ?>
 	<?php endif; ?>
 <?php endif; ?>
 
@@ -132,13 +148,17 @@ $what = array(
 <?php if ( is_array( $policy ) ) : ?>
 	<h3 id="sigil-import-wp-2fa-policy"><?php echo esc_html__( 'WP 2FA policy', 'sigil-2fa' ); ?></h3>
 	<?php if ( is_array( $policy['policy'] ?? null ) ) : ?>
-		<p style="max-width:720px;">
+		<p style="max-width:720px;overflow-wrap:break-word;">
 			<?php
+			$role_names = array();
+			foreach ( array_keys( $policy['policy']['roles'] ) as $role_slug ) {
+				$role_names[] = translate_user_role( wp_roles()->roles[ $role_slug ]['name'] ?? (string) $role_slug );
+			}
 			echo esc_html(
 				sprintf(
 					/* translators: 1: comma-separated role names, 2: number of days */
-					__( 'WP 2FA requires two-factor for these roles: %1$s, with %2$d days to set it up. Applying it switches Sigil\'s requirement on for the same roles. Nothing changes until you choose to.', 'sigil-2fa' ),
-					implode( ', ', array_keys( $policy['policy']['roles'] ) ),
+					_n( 'WP 2FA requires two-factor for these roles: %1$s, with %2$d day to set it up. Applying it switches Sigil\'s requirement on for the same roles. Nothing changes until you choose to.', 'WP 2FA requires two-factor for these roles: %1$s, with %2$d days to set it up. Applying it switches Sigil\'s requirement on for the same roles. Nothing changes until you choose to.', (int) $policy['policy']['grace_days'], 'sigil-2fa' ),
+					implode( ', ', $role_names ),
 					(int) $policy['policy']['grace_days']
 				)
 			);
