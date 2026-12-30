@@ -149,18 +149,37 @@ final class Enforcement {
 	}
 
 	public function grace_notice(): void {
-		if ( ! is_user_logged_in() ) {
+		$body = $this->grace_notice_body( true );
+		if ( '' === $body ) {
 			return;
+		}
+
+		echo '<div class="notice notice-warning is-dismissible"><p>' . wp_kses_post( $body ) . '</p></div>';
+	}
+
+	public function account_grace_notice(): void {
+		$body = $this->grace_notice_body( ! is_wc_endpoint_url( WooCommerce::ENDPOINT ), wc_get_account_endpoint_url( WooCommerce::ENDPOINT ) );
+		if ( '' !== $body ) {
+			wc_print_notice( $body, 'notice' );
+		}
+	}
+
+	/**
+	 * The deadline warning and its links, or empty when the user has none.
+	 */
+	public function grace_notice_body( bool $link_to_setup, string $setup_url = '' ): string {
+		if ( ! is_user_logged_in() ) {
+			return '';
 		}
 
 		$user_id = get_current_user_id();
 		if ( ! $this->should_show_grace_notice( $user_id ) ) {
-			return;
+			return '';
 		}
 
 		$deadline = Policy::deadline_for( $user_id );
 		if ( null === $deadline ) {
-			return;
+			return '';
 		}
 
 		$seconds_left = max( 0, $deadline - time() );
@@ -169,8 +188,7 @@ final class Enforcement {
 			$days_left = 1;
 		}
 
-		$setup_url = self::setup_url();
-		$dismiss   = wp_nonce_url(
+		$dismiss = wp_nonce_url(
 			admin_url( 'admin-post.php?action=sigil_dismiss_grace_notice' ),
 			'sigil_dismiss_grace_notice'
 		);
@@ -185,11 +203,12 @@ final class Enforcement {
 			);
 		}
 
-		echo '<div class="notice notice-warning is-dismissible"><p>';
-		echo esc_html( $message );
-		echo ' <a href="' . esc_url( $setup_url ) . '">' . esc_html__( 'Set up 2FA now', 'sigil-2fa' ) . '</a>';
-		echo ' | <a href="' . esc_url( $dismiss ) . '">' . esc_html__( 'Dismiss', 'sigil-2fa' ) . '</a>';
-		echo '</p></div>';
+		$body = esc_html( $message );
+		if ( $link_to_setup ) {
+			$body .= ' <a href="' . esc_url( '' !== $setup_url ? $setup_url : self::setup_url() ) . '">' . esc_html__( 'Set up 2FA now', 'sigil-2fa' ) . '</a> |';
+		}
+
+		return $body . ' <a href="' . esc_url( $dismiss ) . '">' . esc_html__( 'Dismiss', 'sigil-2fa' ) . '</a>';
 	}
 
 	public function dismiss_grace_notice(): void {

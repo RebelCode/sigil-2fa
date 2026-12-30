@@ -60,6 +60,7 @@ final class WooCommerce {
 		add_action( 'woocommerce_account_' . self::ENDPOINT . '_endpoint', array( $this, 'render' ) );
 		add_filter( 'woocommerce_endpoint_' . self::ENDPOINT . '_title', array( $this, 'title' ) );
 		add_filter( 'sigil_needs_frontend_assets', array( $this, 'needs_assets' ) );
+		add_action( 'woocommerce_account_content', array( Enforcement::instance(), 'account_grace_notice' ), 6 );
 	}
 
 	public function add_endpoint(): void {

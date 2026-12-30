@@ -101,8 +101,9 @@
 
 .sigil-enrol--frontend input[type="text"],
 .sigil-enrol--frontend input[type="tel"] {
+	box-sizing: border-box;
 	width: 100%;
-	max-width: 22rem;
+	max-width: min(22rem, 100%);
 	padding: 0.5rem 0.65rem;
 	font-size: 1rem;
 	line-height: 1.4;

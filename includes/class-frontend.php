@@ -104,11 +104,19 @@ final class Frontend {
 		if ( ! is_user_logged_in() ) {
 			return '<div class="sigil-enrol sigil-enrol--frontend"><p>'
 				. esc_html__( 'Sign in to manage two-factor authentication.', 'sigil-2fa' )
+				. ' <a href="' . esc_url( wp_login_url( (string) get_permalink() ) ) . '">' . esc_html__( 'Sign in', 'sigil-2fa' ) . '</a>'
 				. '</p></div>';
 		}
 
 		ob_start();
 		echo '<div class="sigil-enrol--frontend">';
+		// On My Account, WooCommerce already prints the warning above the content.
+		if ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) {
+			$grace = Enforcement::instance()->grace_notice_body( false );
+			if ( '' !== $grace ) {
+				echo '<div class="notice notice-warning"><p>' . wp_kses_post( $grace ) . '</p></div>';
+			}
+		}
 		Enrolment::instance()->render_enrol_ui( (int) get_current_user_id(), false );
 		echo '</div>';
 
