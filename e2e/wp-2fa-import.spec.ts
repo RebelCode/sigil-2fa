@@ -181,7 +181,7 @@ test('the settings screen offers the import and the policy step', async ({ page 
 	php(`update_option( 'wp_2fa_policy', array_merge( (array) get_option( 'wp_2fa_policy', array() ), array( 'enforcement-policy' => 'certain-roles-only', 'enforced_roles' => array( 'administrator' ) ) ) );`);
 	await page.reload();
 
-	await expect(page.locator('body')).toContainText('WP 2FA requires two-factor for these roles: administrator');
+	await expect(page.locator('body')).toContainText('WP 2FA requires two-factor for these roles: Administrator');
 	await page.locator('input[name="sigil_import_policy"]').click();
 	await page.waitForLoadState('load');
 	expect(php(`$p = \\Sigil\\Policy::get(); echo $p['enabled'] && $p['roles']['administrator'] && empty( $p['roles']['editor'] ) ? 'applied' : 'not';`)).toContain('applied');

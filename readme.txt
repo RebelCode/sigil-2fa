@@ -4,7 +4,7 @@ Tags: two-factor, 2fa, passkeys, authentication, security
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.9
+Stable tag: 0.5.10
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -143,6 +143,13 @@ Yes. Sigil imports from Two Factor (including passkeys from the WebAuthn Provide
 Yes. Settings → Sigil lets you pick exactly which roles are required, and set a grace period so people are prompted to enrol rather than locked out immediately.
 
 == Changelog ==
+
+= 0.5.10 =
+* Fixed: people who need to set up two-factor now see the deadline notice on My Account and on the front-end two-factor page.
+* Fixed: the front-end two-factor page links to sign-in for visitors who aren't signed in, and the authenticator code field fits its panel.
+* Improved: the import screen fits phones, shortens long user lists, formats large counts and shows role names.
+* Improved: long role names stay inside the Settings screen, and long role lists scroll.
+* Improved: the method tabs stack on phones.
 
 = 0.5.9 =
 * Fixed: the German, Spanish, French, Italian, Japanese, Dutch and Portuguese translations now ship with the plugin.

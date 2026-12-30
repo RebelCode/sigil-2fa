@@ -8,9 +8,9 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T08:49:58+00:00\n"
-"Project-Id-Version: Sigil – Passkeys and Two-Factor Authentication 0.5.8\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sigil-2fa-limits\n"
+"POT-Creation-Date: 2026-12-30T20:35:49+00:00\n"
+"Project-Id-Version: Sigil – Passkeys and Two-Factor Authentication 0.5.10\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sigil-2fa\n"
 "X-Domain: sigil-2fa\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
@@ -216,7 +216,7 @@ msgid "You have logged in successfully."
 msgstr ""
 
 #: includes/class-challenge.php:622
-#: includes/class-woocommerce.php:130
+#: includes/class-woocommerce.php:131
 #: templates/challenge.php:37
 #: templates/challenge.php:65
 msgid "Two-factor authentication"
@@ -252,27 +252,27 @@ msgstr[1] ""
 msgid "Generate new backup codes"
 msgstr ""
 
-#: includes/class-enforcement.php:179
+#: includes/class-enforcement.php:197
 msgid "Two-factor authentication is required for your account. You have 1 day left to set it up."
 msgstr ""
 
 #. translators: %d: days remaining in the grace period
-#: includes/class-enforcement.php:183
+#: includes/class-enforcement.php:201
 #, php-format
 msgid "Two-factor authentication is required for your account. You have %d days left to set it up."
 msgstr ""
 
-#: includes/class-enforcement.php:190
+#: includes/class-enforcement.php:208
 msgid "Set up 2FA now"
 msgstr ""
 
-#: includes/class-enforcement.php:191
+#: includes/class-enforcement.php:211
 #: includes/class-import-migration.php:77
 #: includes/class-wizard.php:158
 msgid "Dismiss"
 msgstr ""
 
-#: includes/class-enforcement.php:197
+#: includes/class-enforcement.php:216
 #: includes/providers/class-passkey.php:639
 msgid "You must be logged in."
 msgstr ""
@@ -302,7 +302,7 @@ msgid "You do not have permission to access this page."
 msgstr ""
 
 #: includes/class-enrolment.php:168
-#: templates/import.php:95
+#: templates/import.php:96
 msgid "Methods"
 msgstr ""
 
@@ -394,8 +394,12 @@ msgid "Confirm"
 msgstr ""
 
 #: includes/class-frontend.php:106
-#: includes/class-woocommerce.php:136
+#: includes/class-woocommerce.php:137
 msgid "Sign in to manage two-factor authentication."
+msgstr ""
+
+#: includes/class-frontend.php:107
+msgid "Sign in"
 msgstr ""
 
 #. translators: %s: name of the other two-factor plugin
@@ -539,12 +543,12 @@ msgid "Requiring it for all users"
 msgstr ""
 
 #: includes/class-policy.php:155
-#: templates/settings.php:176
+#: templates/settings.php:179
 msgid "Passwordless sign-in"
 msgstr ""
 
 #: includes/class-policy.php:156
-#: templates/settings.php:197
+#: templates/settings.php:200
 msgid "Password attempt limits"
 msgstr ""
 
@@ -706,7 +710,7 @@ msgstr ""
 #: includes/class-settings.php:51
 #: includes/class-settings.php:60
 #: includes/class-settings.php:61
-#: templates/settings.php:34
+#: templates/settings.php:35
 msgid "Sigil"
 msgstr ""
 
@@ -795,7 +799,7 @@ msgstr ""
 
 #: includes/class-wizard.php:121
 #: includes/class-wizard.php:215
-#: templates/settings.php:72
+#: templates/settings.php:73
 msgid "Set up two-factor authentication"
 msgstr ""
 
@@ -885,7 +889,7 @@ msgid "Pick the roles that must set up two-factor authentication. A grace period
 msgstr ""
 
 #: includes/class-wizard.php:381
-#: templates/settings.php:127
+#: templates/settings.php:128
 msgid "All users"
 msgstr ""
 
@@ -894,7 +898,7 @@ msgid "Includes roles added later, such as by WooCommerce or an SEO plugin. Appl
 msgstr ""
 
 #: includes/class-wizard.php:391
-#: templates/settings.php:165
+#: templates/settings.php:168
 msgid "Grace period (days)"
 msgstr ""
 
@@ -906,7 +910,7 @@ msgstr ""
 msgid "Skip, I will do this later"
 msgstr ""
 
-#: includes/class-woocommerce.php:111
+#: includes/class-woocommerce.php:112
 msgid "Two-factor"
 msgstr ""
 
@@ -1367,49 +1371,57 @@ msgstr ""
 msgid "Need attention, still protected by the other plugin: %s"
 msgstr ""
 
-#: templates/import.php:94
+#: templates/import.php:95
 msgid "User"
 msgstr ""
 
-#: templates/import.php:96
+#: templates/import.php:97
 msgid "Needs attention"
 msgstr ""
 
 #. translators: %s: name of the other two-factor plugin
-#: templates/import.php:109
+#: templates/import.php:110
 #, php-format
 msgid "Ask this user to set up a method in Sigil before %s is deactivated"
 msgstr ""
 
-#: templates/import.php:128
+#. translators: 1: number of users not shown, 2: WP-CLI command
+#: templates/import.php:129
+#, php-format
+msgid "And %1$s more user. To list everyone, run: %2$s"
+msgid_plural "And %1$s more users. To list everyone, run: %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/import.php:144
 msgid "Preview import"
 msgstr ""
 
-#: templates/import.php:129
+#: templates/import.php:145
 msgid "Import now"
 msgstr ""
 
-#: templates/import.php:133
+#: templates/import.php:149
 msgid "WP 2FA policy"
 msgstr ""
 
 #. translators: 1: comma-separated role names, 2: number of days
-#: templates/import.php:140
+#: templates/import.php:160
 #, php-format
 msgid "WP 2FA requires two-factor for these roles: %1$s, with %2$d day to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
 msgid_plural "WP 2FA requires two-factor for these roles: %1$s, with %2$d days to set it up. Applying it switches Sigil's requirement on for the same roles. Nothing changes until you choose to."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/import.php:150
+#: templates/import.php:170
 msgid "Apply WP 2FA policy to Sigil"
 msgstr ""
 
-#: templates/import.php:153
+#: templates/import.php:173
 msgid "WP 2FA does not require two-factor for any role, so there is no policy to bring across."
 msgstr ""
 
-#: templates/import.php:156
+#: templates/import.php:176
 msgid "WP 2FA also enforces or exempts individual users, or only super administrators. Sigil's policy works by role, so those settings are not brought across; set them up again in Sigil if you still need them."
 msgstr ""
 
@@ -1443,195 +1455,184 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: templates/settings.php:37
+#: templates/settings.php:38
 msgid "Settings saved."
 msgstr ""
 
-#: templates/settings.php:41
+#: templates/settings.php:42
 msgid "Confirmed. Save the settings again to apply your changes."
 msgstr ""
 
-#: templates/settings.php:50
+#: templates/settings.php:51
 msgid "Nothing was saved. Loosening these settings needs a quick confirmation that it is you."
 msgstr ""
 
 #. translators: %s: the capability that was typed
-#: templates/settings.php:61
+#: templates/settings.php:62
 #, php-format
 msgid "Nothing was saved. \"%s\" is not a capability any role on this site has, so it would cover nobody."
 msgstr ""
 
-#: templates/settings.php:80
+#: templates/settings.php:81
 msgid "This policy applies to every site on the network. Accounts are network-wide, so a passkey or authenticator enrolled on one site works on all of them, and only Network Admins can reset another account."
 msgstr ""
 
-#: templates/settings.php:91
+#: templates/settings.php:92
 msgid "What 2FA protects"
 msgstr ""
 
-#: templates/settings.php:95
+#: templates/settings.php:96
 msgid "Sigil protects interactive logins (the normal WordPress login form and the challenge that follows). It does not apply to application passwords. REST API and XML-RPC requests authenticated with an application password bypass two-factor authentication entirely. If a role should not use that hole, disable application passwords for that role below."
 msgstr ""
 
-#: templates/settings.php:109
+#: templates/settings.php:110
 msgid "Enforcement"
 msgstr ""
 
-#: templates/settings.php:113
+#: templates/settings.php:114
 msgid "Require two-factor authentication for selected roles"
 msgstr ""
 
-#: templates/settings.php:119
+#: templates/settings.php:120
 msgid "Roles that must enrol"
 msgstr ""
 
-#: templates/settings.php:122
-#: templates/settings.php:237
+#: templates/settings.php:123
+#: templates/settings.php:240
 msgid "No roles found."
 msgstr ""
 
-#: templates/settings.php:129
+#: templates/settings.php:130
 msgid "Includes roles added later, such as by WooCommerce or an SEO plugin. Application passwords are controlled separately, per role, under Disable application passwords."
 msgstr ""
 
-#: templates/settings.php:148
+#: templates/settings.php:151
 msgid "Minimum capability"
 msgstr ""
 
-#: templates/settings.php:158
+#: templates/settings.php:161
 msgid "Optional. Any user with this capability is covered regardless of role. Roles and capability are combined with OR."
 msgstr ""
 
-#: templates/settings.php:170
+#: templates/settings.php:173
 msgid "Days after first coverage before enrolment is forced. Zero means enrol on next login."
 msgstr ""
 
-#: templates/settings.php:180
+#: templates/settings.php:183
 msgid "Let anyone with a passkey sign in with it alone, without a password"
 msgstr ""
 
-#: templates/settings.php:183
+#: templates/settings.php:186
 msgid "The passkey must verify the person with a PIN or biometric, so it counts as two-factor authentication on its own. Needs PHP 8.0 or later."
 msgstr ""
 
-#: templates/settings.php:189
+#: templates/settings.php:192
 msgid "Limit password attempts"
 msgstr ""
 
-#: templates/settings.php:193
+#: templates/settings.php:196
 msgid "Pause password sign-in for an account or address after repeated wrong passwords"
 msgstr ""
 
-#: templates/settings.php:199
+#: templates/settings.php:202
 msgid "Pause an account after"
 msgstr ""
 
-#: templates/settings.php:201
+#: templates/settings.php:204
 msgid "wrong passwords"
 msgstr ""
 
-#: templates/settings.php:204
+#: templates/settings.php:207
 msgid "First pause lasts"
 msgstr ""
 
-#: templates/settings.php:206
-#: templates/settings.php:211
+#: templates/settings.php:209
+#: templates/settings.php:214
 msgid "minutes"
 msgstr ""
 
-#: templates/settings.php:209
+#: templates/settings.php:212
 msgid "Longest pause"
 msgstr ""
 
-#: templates/settings.php:214
+#: templates/settings.php:217
 msgid "Pause an IP address after"
 msgstr ""
 
-#: templates/settings.php:216
+#: templates/settings.php:219
 msgid "wrong passwords, across all accounts"
 msgstr ""
 
-#: templates/settings.php:220
+#: templates/settings.php:223
 msgid "Each pause on the same day lasts twice as long as the one before, up to the longest pause. Offices, schools and mobile networks put many people behind one IP address, so keep the address limit well above the account limit. Signing in with a passkey still works during a pause. Turn this off if another plugin or your host already limits login attempts."
 msgstr ""
 
 #. translators: %s: filter name
-#: templates/settings.php:226
+#: templates/settings.php:229
 #, php-format
 msgid "Code on this site changes these numbers through the %s filter, which takes priority over what is saved here."
 msgstr ""
 
-#: templates/settings.php:234
+#: templates/settings.php:237
 msgid "Disable application passwords"
 msgstr ""
 
-#: templates/settings.php:253
+#: templates/settings.php:258
 msgid "Blocks creating and using application passwords for the selected roles. Use this when interactive 2FA alone is not enough for that role."
 msgstr ""
 
-#: templates/settings.php:260
+#: templates/settings.php:265
 msgid "Remember this device"
 msgstr ""
 
-#: templates/settings.php:264
+#: templates/settings.php:269
 msgid "Let people skip the second step on a device they trust"
 msgstr ""
 
-#: templates/settings.php:267
+#: templates/settings.php:272
 msgid "Trusted for"
 msgstr ""
 
-#: templates/settings.php:269
+#: templates/settings.php:274
 msgid "days"
 msgstr ""
 
-#: templates/settings.php:273
+#: templates/settings.php:278
 msgid "Roles that may trust a device"
 msgstr ""
 
-#: templates/settings.php:274
+#: templates/settings.php:279
 msgid "Roles that may trust a device. Leave all unticked to allow every role."
 msgstr ""
 
-#: templates/settings.php:289
+#: templates/settings.php:296
 msgid "Trust ends when someone changes their password or their methods."
 msgstr ""
 
 #. translators: %d: number of accounts that currently have trusted devices
-#: templates/settings.php:298
+#: templates/settings.php:305
 #, php-format
 msgid "Forget the trusted devices of every user (%d account has some)"
 msgid_plural "Forget the trusted devices of every user (%d accounts have some)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/settings.php:309
+#: templates/settings.php:316
 msgid "Accounts with nothing set up"
 msgstr ""
 
-#: templates/settings.php:313
+#: templates/settings.php:320
 msgid "Use email codes for accounts with nothing set up"
 msgstr ""
 
-#: templates/settings.php:316
+#: templates/settings.php:323
 msgid "Counts an account's own email address as a second factor, so a required policy never meets a wall. It is the weakest method and sorts last: anyone with a passkey or an authenticator is still challenged with that."
 msgstr ""
 
-#: templates/settings.php:323
+#: templates/settings.php:330
 msgid "Authenticator secrets are encrypted with a key derived from your WordPress salts. Define SIGIL_KEY in wp-config.php to keep them readable when the salts are rotated."
 msgstr ""
 
-#: templates/settings.php:326
+#: templates/settings.php:333
 msgid "Save settings"
 msgstr ""
-
-#: includes/class-frontend.php
-msgid "Sign in"
-msgstr ""
-
-#. translators: 1: number of users not shown, 2: WP-CLI command
-#: templates/import.php
-msgid "And %1$s more user. To list everyone, run: %2$s"
-msgid_plural "And %1$s more users. To list everyone, run: %2$s"
-msgstr[0] ""
-msgstr[1] ""
