@@ -215,7 +215,7 @@ final class CLI {
 	 * [--dry-run]
 	 * : Report what would be imported without writing anything.
 	 *
-	 * [--user=<user>]
+	 * [--only-user=<user>]
 	 * : Only this user (ID, login, or email).
 	 *
 	 * [--policy]
@@ -225,7 +225,7 @@ final class CLI {
 	 *
 	 *     wp sigil import two-factor --dry-run
 	 *     wp sigil import wp-2fa
-	 *     wp sigil import wordfence --user=12
+	 *     wp sigil import wordfence --only-user=12
 	 *     wp sigil import wp-2fa --policy
 	 *
 	 * @param list<string>               $args
@@ -242,8 +242,8 @@ final class CLI {
 		$dry_run = ! empty( $assoc_args['dry-run'] );
 		$ids     = null;
 
-		if ( isset( $assoc_args['user'] ) ) {
-			$user = $this->resolve_user( (string) $assoc_args['user'] );
+		if ( isset( $assoc_args['only-user'] ) ) {
+			$user = $this->resolve_user( (string) $assoc_args['only-user'] );
 			if ( null === $user ) {
 				\WP_CLI::error( 'User not found.' );
 			}
