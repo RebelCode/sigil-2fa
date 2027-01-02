@@ -23,7 +23,6 @@ final class Passkey implements Provider {
 	private static bool $booted = false;
 
 	public function __construct() {
-		self::boot();
 		$this->register_hooks();
 	}
 
@@ -720,6 +719,8 @@ final class Passkey implements Provider {
 		}
 
 		$formats = [ 'none', 'packed', 'apple', 'android-key', 'android-safetynet', 'fido-u2f', 'tpm' ];
+
+		self::boot();
 
 		return new \lbuchs\WebAuthn\WebAuthn( $rp_name, self::rp_id(), $formats, true );
 	}
