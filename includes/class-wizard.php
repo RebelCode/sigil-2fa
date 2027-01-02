@@ -437,6 +437,11 @@ final class Wizard {
 			exit;
 		}
 
+		if ( array() !== Policy::weakened_by( $patch ) && ! Step_Up::allows( get_current_user_id() ) ) {
+			wp_safe_redirect( add_query_arg( 'stepup', '1', Network::settings_url() ) );
+			exit;
+		}
+
 		Policy::update( $patch );
 		Network::update_option( self::OPTION, true );
 

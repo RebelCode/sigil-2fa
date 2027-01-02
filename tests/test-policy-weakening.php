@@ -115,6 +115,60 @@ class Test_Policy_Weakening extends WP_UnitTestCase {
 		$this->assertTrue( \Sigil\Policy::get()['enforce_all'] );
 	}
 
+	private function post_to( callable $handler, string $action, array $post = array() ): string {
+		$_POST                = $post;
+		$_REQUEST             = $post;
+		$_REQUEST['_wpnonce'] = wp_create_nonce( $action );
+
+		add_filter(
+			'wp_redirect',
+			static function ( $location ) {
+				throw new \RuntimeException( (string) $location );
+			}
+		);
+
+		try {
+			$handler();
+		} catch ( \RuntimeException $e ) {
+			return $e->getMessage();
+		}
+
+		return '';
+	}
+
+	public function test_bringing_a_narrower_wp_2fa_policy_across_is_held(): void {
+		$wp_2fa = array( 'enforcement-policy' => 'certain-roles-only', 'enforced_roles' => array( 'editor' ) );
+		update_option( 'wp_2fa_policy', $wp_2fa );
+		update_site_option( 'wp_2fa_policy', $wp_2fa );
+		\Sigil\Policy::update( array( 'enforce_all' => true ) );
+		$admin = $this->admin_with_totp();
+		$this->sign_in( $admin, HOUR_IN_SECONDS );
+		$handler = array( \Sigil\Import_Migration::instance(), 'handle_policy_post' );
+
+		$this->assertStringContainsString( 'stepup=1', $this->post_to( $handler, 'sigil_import_wp_2fa_policy' ) );
+		$this->assertTrue( \Sigil\Policy::get()['enforce_all'], 'nothing was saved' );
+
+		\Sigil\Step_Up::record( $admin, true );
+		$this->assertStringContainsString( 'updated=1', $this->post_to( $handler, 'sigil_import_wp_2fa_policy' ) );
+		$this->assertFalse( \Sigil\Policy::get()['enforce_all'] );
+		$this->assertTrue( \Sigil\Policy::get()['roles']['editor'] );
+	}
+
+	public function test_narrowing_the_policy_from_the_wizard_is_held(): void {
+		\Sigil\Policy::update( array( 'enforce_all' => true ) );
+		$admin = $this->admin_with_totp();
+		$this->sign_in( $admin, HOUR_IN_SECONDS );
+		$handler = array( \Sigil\Wizard::instance(), 'save_policy' );
+		$post    = array( 'roles' => array( 'editor' => '1' ), 'grace_days' => '7' );
+
+		$this->assertStringContainsString( 'stepup=1', $this->post_to( $handler, 'sigil_wizard_policy', $post ) );
+		$this->assertTrue( \Sigil\Policy::get()['enforce_all'], 'nothing was saved' );
+
+		\Sigil\Step_Up::record( $admin, true );
+		$this->assertStringContainsString( 'updated=1', $this->post_to( $handler, 'sigil_wizard_policy', $post ) );
+		$this->assertFalse( \Sigil\Policy::get()['enforce_all'] );
+	}
+
 	/**
 	 * @param array<string, mixed> $extra
 	 */
