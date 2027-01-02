@@ -24,8 +24,44 @@ final class Plugin {
 		load_plugin_textdomain( 'sigil-2fa', false, dirname( plugin_basename( SIGIL_FILE ) ) . '/languages' );
 	}
 
+	/**
+	 * A logged-out visitor's page reads none of these. Sign-in and signed-in
+	 * pages read most of them, one query each.
+	 */
+	public function prime_options(): void {
+		if ( ! is_user_logged_in() && ! is_login() ) {
+			return;
+		}
+
+		$keys = array(
+			Policy::OPTION_KEY,
+			Zero_Setup::OPTION,
+			Wizard::OPTION,
+			Review_Prompt::OPTION_ACTIVATED,
+			Trusted_Devices::OPTION_ENABLED,
+			Trusted_Devices::OPTION_DAYS,
+			Trusted_Devices::OPTION_ROLES,
+		);
+
+		if ( Network::is_network() ) {
+			Network::prime_options( $keys );
+			return;
+		}
+
+		$keys[] = Frontend::PAGE_OPTION;
+		if ( is_admin() && ! wp_using_ext_object_cache() ) {
+			foreach ( array( Providers\TOTP::DRIFT_KEY, Providers\TOTP::UNREADABLE_KEY ) as $transient ) {
+				$keys[] = '_transient_' . $transient;
+				$keys[] = '_transient_timeout_' . $transient;
+			}
+		}
+
+		Network::prime_options( $keys );
+	}
+
 	public function boot(): void {
 		add_action( 'init', array( $this, 'load_textdomain' ), 0 );
+		add_action( 'init', array( $this, 'prime_options' ), 1 );
 
 		require_once SIGIL_DIR . 'includes/class-crypto.php';
 		require_once SIGIL_DIR . 'includes/class-request.php';
