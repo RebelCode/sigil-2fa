@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Sigil\Providers;
 
 use Sigil\Provider;
+use Sigil\Rate_Limit;
 use Sigil\Store;
 
 defined( 'ABSPATH' ) || exit;
@@ -116,6 +117,12 @@ final class Email implements Provider {
 
 		$expected = $this->hash_code( $code );
 		if ( ! hash_equals( $stored, $expected ) ) {
+			return false;
+		}
+
+		// Same race as a TOTP step: only the request that takes the claim first
+		// gets to spend the code.
+		if ( 1 !== Rate_Limit::reserve( 'email:' . $user_id . ':' . $stored, self::CODE_TTL ) ) {
 			return false;
 		}
 
