@@ -40,6 +40,35 @@ final class App_Passwords {
 	}
 
 	/**
+	 * Whether the current user may create an application password on this
+	 * account now.
+	 *
+	 * One skips the second factor and outlives the session, so your own needs
+	 * the same fresh proof as a new password. A request that signed in with an
+	 * application password already holds as much, and has no session to confirm
+	 * in. A request that brought a session as well is judged by the session.
+	 */
+	public static function may_create( int $user_id ): bool {
+		if ( self::instance()->used_application_password( $user_id ) && ! Step_Up::in_session( $user_id ) ) {
+			return true;
+		}
+
+		return Credential_Changes::allowed( $user_id );
+	}
+
+	public static function create_error(): \WP_Error {
+		return new \WP_Error(
+			'sigil_step_up_required',
+			sprintf(
+				/* translators: %s: URL of the two-factor page */
+				__( 'Confirm it is you before creating an application password: %s', 'sigil-2fa' ),
+				Enrolment::page_url()
+			),
+			array( 'status' => 403 )
+		);
+	}
+
+	/**
 	 * Refuse the account password on XML-RPC and REST for anyone with a second
 	 * factor.
 	 *

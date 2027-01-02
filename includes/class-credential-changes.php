@@ -119,7 +119,9 @@ final class Credential_Changes {
 	}
 
 	/**
-	 * Updates through the core users controller, for wp/v2/users/me or a user id.
+	 * Updates through the core users controller, for wp/v2/users/me or a user
+	 * id, and new application passwords, which the profile screen and the
+	 * authorize screen also create here.
 	 *
 	 * Decided on the handler the server dispatched to rather than the route the
 	 * client sent: core matches routes case-insensitively, so /wp/v2/users/ME
@@ -136,6 +138,13 @@ final class Credential_Changes {
 		}
 
 		$callback = is_array( $handler ) && isset( $handler['callback'] ) ? $handler['callback'] : null;
+		if ( is_array( $callback ) && $callback[0] instanceof \WP_REST_Application_Passwords_Controller && 'create_item' === $callback[1] ) {
+			$user_id = $request->get_param( 'user_id' );
+			$user_id = is_numeric( $user_id ) ? (int) $user_id : (int) get_current_user_id();
+
+			return App_Passwords::may_create( $user_id ) ? $response : App_Passwords::create_error();
+		}
+
 		if ( ! is_array( $callback ) || ! $callback[0] instanceof \WP_REST_Users_Controller || ! in_array( $callback[1], array( 'update_item', 'update_current_item' ), true ) ) {
 			return $response;
 		}

@@ -105,6 +105,11 @@ final class Plugin {
 		require_once SIGIL_DIR . 'includes/class-enrolment.php';
 		Enrolment::instance();
 
+		if ( is_admin() ) {
+			require_once SIGIL_DIR . 'includes/class-authorize-screen.php';
+			Authorize_Screen::instance();
+		}
+
 		require_once SIGIL_DIR . 'includes/class-alerts.php';
 		Alerts::instance();
 
