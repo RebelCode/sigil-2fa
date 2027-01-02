@@ -163,6 +163,12 @@ final class Policy {
 			}
 		}
 
+		// Only while the requirement stays on: switching it off is already
+		// listed above, and a first setup has nothing to loosen.
+		if ( ! empty( $before['enabled'] ) && ! empty( $after['enabled'] ) && (int) $after['grace_days'] > (int) $before['grace_days'] ) {
+			$out[] = __( 'How long people have to set it up', 'sigil-2fa' );
+		}
+
 		// The numbers only protect anything while limiting is on, and switching
 		// it off is already listed above.
 		if ( ! empty( $before['limit_passwords'] ) && ! empty( $after['limit_passwords'] ) ) {
