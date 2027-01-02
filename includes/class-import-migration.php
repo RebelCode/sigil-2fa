@@ -131,6 +131,12 @@ final class Import_Migration {
 
 		check_admin_referer( self::POLICY_ACTION );
 
+		$patch = WP_2FA_Import::policy_patch();
+		if ( null !== $patch && array() !== Policy::weakened_by( $patch ) && ! Step_Up::allows( get_current_user_id() ) ) {
+			wp_safe_redirect( add_query_arg( 'stepup', '1', Network::settings_url() ) );
+			exit;
+		}
+
 		WP_2FA_Import::apply_policy();
 
 		wp_safe_redirect( add_query_arg( 'updated', '1', Network::settings_url() ) . '#sigil-import-wp-2fa' );

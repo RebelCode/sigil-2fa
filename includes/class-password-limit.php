@@ -219,27 +219,53 @@ final class Password_Limit {
 	 * and the second-factor limit; 0 when it is open.
 	 */
 	public static function locked_for( \WP_User $user ): int {
-		$wait = 0;
+		return self::locked_for_many( array( $user ) )[ (int) $user->ID ];
+	}
 
+	/**
+	 * The same for every account on a screen, read together.
+	 *
+	 * @param array<\WP_User> $users
+	 * @return array<int, int> Seconds by user ID.
+	 */
+	public static function locked_for_many( array $users ): array {
+		$names = array();
 		if ( self::enabled() ) {
-			$attempts = self::limits()['attempts'];
-			foreach ( array( (string) $user->user_login, (string) $user->user_email ) as $typed ) {
-				if ( '' === $typed ) {
-					continue;
-				}
-				$key = self::account_key( $typed );
-				if ( Rate_Limit::count( $key ) > $attempts ) {
-					$wait = max( $wait, Rate_Limit::retry_after( $key ) );
+			foreach ( $users as $user ) {
+				$names[ (int) $user->ID ] = array_filter( array( (string) $user->user_login, (string) $user->user_email ), 'strlen' );
+			}
+			if ( count( $users ) > 1 ) {
+				self::weigh_together( array_merge( ...array_values( $names ) ) );
+			}
+		}
+
+		$keys = array();
+		foreach ( $users as $user ) {
+			$id          = (int) $user->ID;
+			$keys[ $id ] = array_map( array( __CLASS__, 'account_key' ), $names[ $id ] ?? array() );
+		}
+
+		$open = Rate_Limit::open_windows(
+			array_merge(
+				array_map( static fn( int $id ): string => 'u:' . $id, array_keys( $keys ) ),
+				...array_values( array_map( 'array_values', $keys ) )
+			)
+		);
+
+		$attempts = self::limits()['attempts'];
+		$waits    = array();
+		foreach ( $keys as $id => $account_keys ) {
+			$challenge    = $open[ 'u:' . $id ] ?? null;
+			$waits[ $id ] = null !== $challenge && Rate_Limit::is_full( $challenge['attempts'] ) ? $challenge['wait'] : 0;
+
+			foreach ( $account_keys as $key ) {
+				if ( isset( $open[ $key ] ) && $open[ $key ]['attempts'] > $attempts ) {
+					$waits[ $id ] = max( $waits[ $id ], $open[ $key ]['wait'] );
 				}
 			}
 		}
 
-		$challenge = 'u:' . (int) $user->ID;
-		if ( Rate_Limit::blocked( $challenge ) ) {
-			$wait = max( $wait, Rate_Limit::retry_after( $challenge ) );
-		}
-
-		return $wait;
+		return $waits;
 	}
 
 	/**
@@ -292,12 +318,77 @@ final class Password_Limit {
 	 */
 	public static function account_key( string $typed ): string {
 		$name   = sanitize_user( $typed );
-		$column = is_email( $name ) ? 'user_email' : 'user_login';
+		$column = self::column_for( $name );
 		$weight = self::weight( $name, $column );
 
 		$identity = '' === $weight ? self::normalise( $typed ) : $weight;
 
 		return self::key_for( ( 'user_email' === $column ? 'e:' : 'l:' ) . $identity );
+	}
+
+	private static function column_for( string $name ): string {
+		return is_email( $name ) ? 'user_email' : 'user_login';
+	}
+
+	/**
+	 * Look up the weights of many names in one query, so weight() finds them
+	 * already there. Any it cannot get are left for weight() to ask for.
+	 *
+	 * @param list<string> $typed
+	 */
+	private static function weigh_together( array $typed ): void {
+		global $wpdb;
+
+		$memos = array();
+		$parts = array();
+		foreach ( $typed as $one ) {
+			$name      = sanitize_user( $one );
+			$collation = self::collation( self::column_for( $name ) );
+			if ( '' === $collation || '' === $name ) {
+				continue;
+			}
+
+			$name = self::without_padding( $name, $collation );
+			$memo = $collation . "\0" . $name;
+			if ( isset( self::$weights[ $memo ] ) || in_array( $memo, $memos, true ) ) {
+				continue;
+			}
+
+			$memos[] = $memo;
+			$parts[] = $wpdb->prepare( self::weight_sql( $collation ), $name ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- a fixed expression with one %s.
+		}
+
+		if ( array() === $parts ) {
+			return;
+		}
+
+		$prior = $wpdb->suppress_errors( true );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- each part was prepared above.
+		$row = $wpdb->get_row( 'SELECT ' . implode( ', ', array_map( static fn( string $part, int $i ): string => $part . ' AS w' . $i, $parts, array_keys( $parts ) ) ), ARRAY_A );
+		$wpdb->suppress_errors( $prior );
+
+		foreach ( $memos as $i => $memo ) {
+			if ( isset( $row[ 'w' . $i ] ) ) {
+				self::$weights[ $memo ] = (string) $row[ 'w' . $i ];
+			}
+		}
+	}
+
+	/**
+	 * The charset and collation come from the server's own column definition
+	 * and are checked to be plain identifiers in collation().
+	 */
+	private static function weight_sql( string $collation ): string {
+		return 'HEX(WEIGHT_STRING(CONVERT(%s USING ' . strtok( $collation, '_' ) . ') COLLATE ' . $collation . '))';
+	}
+
+	private static function without_padding( string $name, string $collation ): string {
+		if ( false === strpos( $collation, '_0900_' ) && false === strpos( $collation, 'nopad' ) ) {
+			$trimmed = preg_replace( '/\p{Zs}+$/u', '', $name );
+			$name    = is_string( $trimmed ) ? $trimmed : $name;
+		}
+
+		return $name;
 	}
 
 	/**
@@ -318,11 +409,7 @@ final class Password_Limit {
 			return '';
 		}
 
-		if ( false === strpos( $collation, '_0900_' ) && false === strpos( $collation, 'nopad' ) ) {
-			$trimmed = preg_replace( '/\p{Zs}+$/u', '', $name );
-			$name    = is_string( $trimmed ) ? $trimmed : $name;
-		}
-
+		$name = self::without_padding( $name, $collation );
 		$memo = $collation . "\0" . $name;
 		if ( isset( self::$weights[ $memo ] ) ) {
 			return self::$weights[ $memo ];
@@ -330,12 +417,9 @@ final class Password_Limit {
 
 		global $wpdb;
 
-		$charset = strtok( $collation, '_' );
-		$prior   = $wpdb->suppress_errors( true );
-		// The charset and collation come from the server's own column
-		// definition and are checked to be plain identifiers in collation().
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
-		$weight = $wpdb->get_var( $wpdb->prepare( "SELECT HEX(WEIGHT_STRING(CONVERT(%s USING {$charset}) COLLATE {$collation}))", $name ) );
+		$prior = $wpdb->suppress_errors( true );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		$weight = $wpdb->get_var( $wpdb->prepare( 'SELECT ' . self::weight_sql( $collation ), $name ) );
 		$wpdb->suppress_errors( $prior );
 
 		$weight = is_string( $weight ) ? $weight : '';

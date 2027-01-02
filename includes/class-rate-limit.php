@@ -187,7 +187,7 @@ final class Rate_Limit {
 	}
 
 	public static function blocked( string $key ): bool {
-		return self::count( $key ) >= self::MAX_ATTEMPTS;
+		return self::is_full( self::count( $key ) );
 	}
 
 	public static function count( string $key ): int {
@@ -210,6 +210,54 @@ final class Rate_Limit {
 		}
 
 		return (int) $row->attempts;
+	}
+
+	/**
+	 * Several buckets in one read, for a screen that lists accounts. Buckets
+	 * that are empty or over are left out.
+	 *
+	 * @param list<string> $keys
+	 * @return array<string, array{attempts: int, wait: int}>
+	 */
+	public static function open_windows( array $keys ): array {
+		$by_bucket = array();
+		foreach ( $keys as $key ) {
+			$by_bucket[ self::bucket( $key ) ] = $key;
+		}
+		if ( array() === $by_bucket ) {
+			return array();
+		}
+
+		global $wpdb;
+
+		$table        = self::table();
+		$placeholders = implode( ', ', array_fill( 0, count( $by_bucket ), '%s' ) );
+
+		$prior = $wpdb->suppress_errors( true );
+		$rows  = $wpdb->get_results(
+			$wpdb->prepare( "SELECT bucket, attempts, expires FROM {$table} WHERE bucket IN ({$placeholders}) AND attempts > 0", array_keys( $by_bucket ) ) // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one %s per bucket.
+		);
+		$wpdb->suppress_errors( $prior );
+
+		$open = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$wait = (int) $row->expires - time();
+			if ( $wait >= 0 && isset( $by_bucket[ $row->bucket ] ) ) {
+				$open[ $by_bucket[ $row->bucket ] ] = array(
+					'attempts' => (int) $row->attempts,
+					'wait'     => $wait,
+				);
+			}
+		}
+
+		return $open;
+	}
+
+	/**
+	 * Whether a code was guessed at often enough to close this bucket.
+	 */
+	public static function is_full( int $attempts ): bool {
+		return $attempts >= self::MAX_ATTEMPTS;
 	}
 
 	/**

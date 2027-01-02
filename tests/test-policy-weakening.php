@@ -115,6 +115,60 @@ class Test_Policy_Weakening extends WP_UnitTestCase {
 		$this->assertTrue( \Sigil\Policy::get()['enforce_all'] );
 	}
 
+	private function post_to( callable $handler, string $action, array $post = array() ): string {
+		$_POST                = $post;
+		$_REQUEST             = $post;
+		$_REQUEST['_wpnonce'] = wp_create_nonce( $action );
+
+		add_filter(
+			'wp_redirect',
+			static function ( $location ) {
+				throw new \RuntimeException( (string) $location );
+			}
+		);
+
+		try {
+			$handler();
+		} catch ( \RuntimeException $e ) {
+			return $e->getMessage();
+		}
+
+		return '';
+	}
+
+	public function test_bringing_a_narrower_wp_2fa_policy_across_is_held(): void {
+		$wp_2fa = array( 'enforcement-policy' => 'certain-roles-only', 'enforced_roles' => array( 'editor' ) );
+		update_option( 'wp_2fa_policy', $wp_2fa );
+		update_site_option( 'wp_2fa_policy', $wp_2fa );
+		\Sigil\Policy::update( array( 'enforce_all' => true ) );
+		$admin = $this->admin_with_totp();
+		$this->sign_in( $admin, HOUR_IN_SECONDS );
+		$handler = array( \Sigil\Import_Migration::instance(), 'handle_policy_post' );
+
+		$this->assertStringContainsString( 'stepup=1', $this->post_to( $handler, 'sigil_import_wp_2fa_policy' ) );
+		$this->assertTrue( \Sigil\Policy::get()['enforce_all'], 'nothing was saved' );
+
+		\Sigil\Step_Up::record( $admin, true );
+		$this->assertStringContainsString( 'updated=1', $this->post_to( $handler, 'sigil_import_wp_2fa_policy' ) );
+		$this->assertFalse( \Sigil\Policy::get()['enforce_all'] );
+		$this->assertTrue( \Sigil\Policy::get()['roles']['editor'] );
+	}
+
+	public function test_narrowing_the_policy_from_the_wizard_is_held(): void {
+		\Sigil\Policy::update( array( 'enforce_all' => true ) );
+		$admin = $this->admin_with_totp();
+		$this->sign_in( $admin, HOUR_IN_SECONDS );
+		$handler = array( \Sigil\Wizard::instance(), 'save_policy' );
+		$post    = array( 'roles' => array( 'editor' => '1' ), 'grace_days' => '7' );
+
+		$this->assertStringContainsString( 'stepup=1', $this->post_to( $handler, 'sigil_wizard_policy', $post ) );
+		$this->assertTrue( \Sigil\Policy::get()['enforce_all'], 'nothing was saved' );
+
+		\Sigil\Step_Up::record( $admin, true );
+		$this->assertStringContainsString( 'updated=1', $this->post_to( $handler, 'sigil_wizard_policy', $post ) );
+		$this->assertFalse( \Sigil\Policy::get()['enforce_all'] );
+	}
+
 	/**
 	 * @param array<string, mixed> $extra
 	 */
@@ -206,6 +260,113 @@ class Test_Policy_Weakening extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'stepup=1', $where );
 		$this->assertSame( 5, \Sigil\Policy::get()['password_limits']['attempts'], 'nothing was saved' );
+	}
+
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function policy_routes(): array {
+		return array(
+			'the settings screen' => array( 'settings' ),
+			'REST'                => array( 'rest' ),
+			'the wizard'          => array( 'wizard' ),
+			'the WP 2FA policy'   => array( 'wp-2fa' ),
+		);
+	}
+
+	/**
+	 * Ask for a grace period of this many days, requiring it for editors.
+	 *
+	 * @return bool Whether it was held for confirmation.
+	 */
+	private function ask_for_grace( string $route, int $days ): bool {
+		if ( 'rest' === $route ) {
+			$request = new \WP_REST_Request( 'PUT', '/sigil/v1/policy' );
+			$request->set_body_params( array( 'grace_days' => $days ) );
+			$response = rest_do_request( $request );
+			$this->assertContains( $response->get_status(), array( 200, 403 ) );
+
+			return 403 === $response->get_status() && 'sigil_step_up_required' === $response->get_data()['code'];
+		}
+
+		if ( 'settings' === $route ) {
+			$where = $this->save_settings( array( 'enabled' => '1', 'passwordless' => '1', 'limit_passwords' => '1', 'roles' => array( 'editor' => '1' ), 'grace_days' => (string) $days ) );
+		} elseif ( 'wizard' === $route ) {
+			$where = $this->post_to( array( \Sigil\Wizard::instance(), 'save_policy' ), 'sigil_wizard_policy', array( 'roles' => array( 'editor' => '1' ), 'grace_days' => (string) $days ) );
+		} else {
+			$wp_2fa = array( 'enforcement-policy' => 'certain-roles-only', 'enforced_roles' => array( 'editor' ), 'grace-period' => $days, 'grace-period-denominator' => 'days' );
+			update_option( 'wp_2fa_policy', $wp_2fa );
+			update_site_option( 'wp_2fa_policy', $wp_2fa );
+			$where = $this->post_to( array( \Sigil\Import_Migration::instance(), 'handle_policy_post' ), 'sigil_import_wp_2fa_policy' );
+		}
+		$this->assertMatchesRegularExpression( '/(stepup|updated)=1/', $where );
+
+		return false !== strpos( $where, 'stepup=1' );
+	}
+
+	/**
+	 * @dataProvider policy_routes
+	 */
+	public function test_a_longer_grace_period_is_held_on_every_route( string $route ): void {
+		\Sigil\Policy::update( array( 'roles' => array( 'editor' => true ), 'grace_days' => 7 ) );
+		$admin = $this->admin_with_totp();
+		$this->sign_in( $admin, HOUR_IN_SECONDS );
+		$this->sent = array();
+
+		$this->assertTrue( $this->ask_for_grace( $route, 30 ) );
+		$this->assertSame( 7, \Sigil\Policy::get()['grace_days'], 'nothing was saved' );
+
+		\Sigil\Step_Up::record( $admin, true );
+		$this->assertFalse( $this->ask_for_grace( $route, 30 ) );
+		$this->assertSame( 30, \Sigil\Policy::get()['grace_days'] );
+		$this->assertStringContainsString( 'How long people have to set it up', $this->sent[0]['message'] ?? '', 'the site contact is told' );
+	}
+
+	/**
+	 * @dataProvider policy_routes
+	 */
+	public function test_a_shorter_or_unchanged_grace_period_is_not_held( string $route ): void {
+		\Sigil\Policy::update( array( 'roles' => array( 'editor' => true ), 'grace_days' => 400 ) );
+		$this->sent = array();
+		$this->sign_in( $this->admin_with_totp(), HOUR_IN_SECONDS );
+
+		$this->assertFalse( $this->ask_for_grace( $route, 400 ) );
+		$this->assertSame( 400, \Sigil\Policy::get()['grace_days'], 'a long period already chosen is kept' );
+		$this->assertFalse( $this->ask_for_grace( $route, 3 ) );
+		$this->assertSame( 3, \Sigil\Policy::get()['grace_days'] );
+		$this->assertSame( array(), $this->sent );
+	}
+
+	/**
+	 * @dataProvider policy_routes
+	 */
+	public function test_a_first_setup_may_choose_any_grace_period( string $route ): void {
+		\Sigil\Network::delete_option( \Sigil\Policy::OPTION_KEY );
+		$this->sign_in( $this->admin_with_totp(), HOUR_IN_SECONDS );
+
+		$this->assertFalse( $this->ask_for_grace( $route, 90 ) );
+		$this->assertSame( 90, \Sigil\Policy::get()['grace_days'] );
+	}
+
+	public function test_the_grace_period_only_counts_while_the_requirement_stays_on(): void {
+		$this->assertSame( array( 'How long people have to set it up' ), \Sigil\Policy::weakened_by( array( 'grace_days' => 8 ) ) );
+		$this->assertSame( array( 'Requiring two-factor authentication' ), \Sigil\Policy::weakened_by( array( 'enabled' => false, 'grace_days' => 30 ) ), 'listed once, as switched off' );
+
+		\Sigil\Policy::update( array( 'enabled' => false ) );
+		$this->assertSame( array(), \Sigil\Policy::weakened_by( array( 'grace_days' => 30 ) ) );
+		$this->assertSame( array(), \Sigil\Policy::weakened_by( array( 'enabled' => true, 'grace_days' => 30 ) ) );
+	}
+
+	public function test_a_longer_grace_period_leaves_a_running_deadline_alone(): void {
+		\Sigil\Policy::update( array( 'roles' => array( 'editor' => true ), 'grace_days' => 7 ) );
+		$started = self::factory()->user->create( array( 'role' => 'editor' ) );
+		$waiting = self::factory()->user->create( array( 'role' => 'editor' ) );
+		$running = \Sigil\Policy::deadline_for( $started );
+
+		\Sigil\Policy::update( array( 'grace_days' => 30 ) );
+
+		$this->assertSame( $running, \Sigil\Policy::deadline_for( $started ) );
+		$this->assertEqualsWithDelta( time() + 30 * DAY_IN_SECONDS, \Sigil\Policy::deadline_for( $waiting ), 5, 'not seen before the change' );
 	}
 
 	public function test_tightening_the_switches_beside_the_policy_needs_no_confirmation(): void {

@@ -24,7 +24,7 @@ final class TOTP implements Provider {
 	// How far either side of the accepted window to look when a code is rejected,
 	// purely to tell "wrong code" apart from "wrong clock". 40 steps is 20 minutes.
 	private const DRIFT_SEARCH = 40;
-	private const DRIFT_KEY    = 'sigil_totp_drift';
+	public const DRIFT_KEY      = 'sigil_totp_drift';
 	public const UNREADABLE_KEY = 'sigil_totp_unreadable';
 
 	public function id(): string {

@@ -43,6 +43,21 @@ final class Network {
 		update_option( $key, $value, false );
 	}
 
+	/**
+	 * Load several options in one query, for a request about to read each of
+	 * them. Ones already loaded are skipped.
+	 *
+	 * @param list<string> $keys
+	 */
+	public static function prime_options( array $keys ): void {
+		if ( self::is_network() ) {
+			wp_prime_site_option_caches( $keys );
+			return;
+		}
+
+		wp_prime_option_caches( $keys );
+	}
+
 	public static function delete_option( string $key ): void {
 		if ( self::is_network() ) {
 			delete_site_option( $key );

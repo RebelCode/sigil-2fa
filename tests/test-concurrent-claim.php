@@ -53,4 +53,25 @@ class Test_Concurrent_Claim extends WP_UnitTestCase {
 		$this->assertTrue( $backup->validate( $uid, array( 'code' => $codes[1] ) ), 'another code is unaffected' );
 		$this->assertSame( count( $codes ) - 1, $backup->remaining( $uid ) );
 	}
+
+	public function test_an_emailed_code_already_claimed_by_another_request_is_refused(): void {
+		$uid   = self::factory()->user->create();
+		$email = new \Sigil\Providers\Email();
+		$email->send_code( $uid );
+		$code   = get_user_meta( $uid, '_sigil_email_debug_code', true );
+		$stored = get_transient( 'sigil_email_' . $uid );
+
+		// The other request reads the same stored code before either has removed it.
+		$unspent = static function () use ( $stored ) {
+			return $stored;
+		};
+		add_filter( 'pre_transient_sigil_email_' . $uid, $unspent );
+
+		$this->assertTrue( $email->validate( $uid, array( 'code' => $code ) ), 'control: the first request signs in' );
+		$this->assertFalse( $email->validate( $uid, array( 'code' => $code ) ), 'the second does not' );
+
+		remove_filter( 'pre_transient_sigil_email_' . $uid, $unspent );
+		$this->assertTrue( $email->send_code( $uid ) );
+		$this->assertTrue( $email->validate( $uid, array( 'code' => get_user_meta( $uid, '_sigil_email_debug_code', true ) ) ), 'a new code is unaffected' );
+	}
 }

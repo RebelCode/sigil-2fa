@@ -495,13 +495,15 @@ final class WP_2FA_Import {
 	}
 
 	/**
-	 * Switch Sigil's policy on for the roles WP 2FA enforced. Returns false when
-	 * WP 2FA enforced nothing Sigil can express.
+	 * What applying WP 2FA's policy would save, or null when WP 2FA enforced
+	 * nothing Sigil can express.
+	 *
+	 * @return array{enabled: bool, enforce_all: bool, roles: array<string, bool>, grace_days: int}|null
 	 */
-	public static function apply_policy(): bool {
+	public static function policy_patch(): ?array {
 		$mapped = self::policy()['policy'];
 		if ( null === $mapped ) {
-			return false;
+			return null;
 		}
 
 		$roles = array();
@@ -509,14 +511,25 @@ final class WP_2FA_Import {
 			$roles[ $role ] = ! empty( $mapped['roles'][ $role ] );
 		}
 
-		Policy::update(
-			array(
-				'enabled'     => true,
-				'enforce_all' => false,
-				'roles'       => $roles,
-				'grace_days'  => $mapped['grace_days'],
-			)
+		return array(
+			'enabled'     => true,
+			'enforce_all' => false,
+			'roles'       => $roles,
+			'grace_days'  => $mapped['grace_days'],
 		);
+	}
+
+	/**
+	 * Switch Sigil's policy on for the roles WP 2FA enforced. Returns false when
+	 * there is nothing to apply.
+	 */
+	public static function apply_policy(): bool {
+		$patch = self::policy_patch();
+		if ( null === $patch ) {
+			return false;
+		}
+
+		Policy::update( $patch );
 
 		return true;
 	}

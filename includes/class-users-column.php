@@ -10,6 +10,9 @@ final class Users_Column {
 
 	private static ?Users_Column $instance = null;
 
+	/** @var array<int, int>|null */
+	private ?array $page_locks = null;
+
 	public static function instance(): Users_Column {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -50,7 +53,7 @@ final class Users_Column {
 		$text    = $this->status_text( $user_id );
 
 		$user = get_userdata( $user_id );
-		$wait = $user instanceof \WP_User ? Password_Limit::locked_for( $user ) : 0;
+		$wait = $user instanceof \WP_User ? $this->locked_for( $user ) : 0;
 		if ( $wait > 0 ) {
 			$text .= ' <strong>' . esc_html(
 				sprintf(
@@ -62,6 +65,23 @@ final class Users_Column {
 		}
 
 		return $text;
+	}
+
+	/**
+	 * Every row asks twice, so the whole page of accounts is looked up once.
+	 */
+	private function locked_for( \WP_User $user ): int {
+		global $wp_list_table;
+
+		if ( ! $wp_list_table instanceof \WP_Users_List_Table || ! isset( $wp_list_table->items[ $user->ID ] ) ) {
+			return Password_Limit::locked_for( $user );
+		}
+
+		if ( null === $this->page_locks ) {
+			$this->page_locks = Password_Limit::locked_for_many( $wp_list_table->items );
+		}
+
+		return $this->page_locks[ (int) $user->ID ] ?? Password_Limit::locked_for( $user );
 	}
 
 	private function status_text( int $user_id ): string {
@@ -103,7 +123,7 @@ final class Users_Column {
 	 * @return array<string, string>
 	 */
 	public function row_actions( array $actions, \WP_User $user ): array {
-		if ( ! current_user_can( 'edit_user', $user->ID ) || Password_Limit::locked_for( $user ) <= 0 ) {
+		if ( ! current_user_can( 'edit_user', $user->ID ) || $this->locked_for( $user ) <= 0 ) {
 			return $actions;
 		}
 

@@ -144,6 +144,13 @@ final class Step_Up {
 	}
 
 	/**
+	 * Whether this request came with a live session of this account's.
+	 */
+	public static function in_session( int $user_id ): bool {
+		return null !== self::session( $user_id );
+	}
+
+	/**
 	 * Note fresh proof for the current session.
 	 */
 	public static function record( int $user_id, bool $password = false ): void {

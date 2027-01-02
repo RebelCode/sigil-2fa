@@ -63,6 +63,63 @@ class Test_Lockout_Admin extends WP_UnitTestCase {
 		$this->assertSame( array(), \Sigil\Users_Column::instance()->row_actions( array(), $user ) );
 	}
 
+	public function test_many_accounts_read_together_match_each_on_its_own(): void {
+		global $wpdb;
+
+		$locked = $this->locked_user();
+		$email  = self::factory()->user->create_and_get( array( 'user_pass' => 'right-password', 'user_email' => 'Élodie.100%@example.com' ) );
+		for ( $i = 0; $i < 6; $i++ ) {
+			wp_authenticate( $email->user_email, 'wrong-password' );
+		}
+		$codes = self::factory()->user->create_and_get();
+		for ( $i = 0; $i < 5; $i++ ) {
+			\Sigil\Rate_Limit::reserve( 'u:' . $codes->ID );
+		}
+		$users = array( $locked, $email, $codes );
+		for ( $i = 0; $i < 17; $i++ ) {
+			$users[] = self::factory()->user->create_and_get();
+		}
+
+		$before   = $wpdb->num_queries;
+		$together = \Sigil\Password_Limit::locked_for_many( $users );
+		$this->assertLessThanOrEqual( 3, $wpdb->num_queries - $before, 'the number of accounts does not change the number of queries' );
+
+		$this->assertCount( 20, $together );
+		foreach ( $users as $user ) {
+			$this->assertEqualsWithDelta( \Sigil\Password_Limit::locked_for( $user ), $together[ $user->ID ], 1, $user->user_login );
+		}
+		$this->assertSame( array( $locked->ID, $email->ID, $codes->ID ), array_keys( array_filter( $together ) ) );
+	}
+
+	public function test_the_users_screen_looks_its_rows_up_once(): void {
+		global $wpdb, $wp_list_table;
+
+		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-users-list-table.php';
+
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		if ( is_multisite() ) {
+			grant_super_admin( $admin );
+		}
+		wp_set_current_user( $admin );
+		$locked = $this->locked_user();
+		$open   = self::factory()->user->create_and_get();
+		$column = \Sigil\Users_Column::instance();
+
+		$wp_list_table        = new WP_Users_List_Table( array( 'screen' => 'users' ) );
+		$wp_list_table->items = array( $locked->ID => $locked, $open->ID => $open );
+
+		$this->assertArrayHasKey( 'sigil_unlock', $column->row_actions( array(), $locked ) );
+		$this->assertStringContainsString( 'Locked', $column->render_column( '', 'sigil', $locked->ID ) );
+		get_userdata( $open->ID );
+
+		$before = $wpdb->num_queries;
+		$this->assertSame( array(), $column->row_actions( array(), $open ) );
+		$this->assertSame( 0, $wpdb->num_queries - $before );
+
+		$wp_list_table = null;
+	}
+
 	public function test_unlocking_reopens_password_and_code_sign_in(): void {
 		$user = $this->locked_user();
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );

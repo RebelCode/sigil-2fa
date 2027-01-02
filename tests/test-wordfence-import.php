@@ -138,10 +138,11 @@ class Test_Wordfence_Import extends WP_UnitTestCase {
 	}
 
 	public function test_last_accepted_step_is_not_replayable(): void {
-		$uid = $this->wf_totp_user( array(), (int) floor( time() / 30 ) * 30 );
+		$used_at = (int) floor( time() / 30 ) * 30;
+		$uid     = $this->wf_totp_user( array(), $used_at );
 		Wordfence_Import::import_user( $uid, false );
 
-		$this->assertFalse( $this->totp_signs_in( $uid, self::SECRET ) );
+		$this->assertFalse( Providers::instance()->get( 'totp' )->validate( $uid, array( 'code' => TOTP::code_at( self::SECRET, $used_at ) ) ) );
 	}
 
 	public function test_no_recovery_codes_left_is_flagged(): void {

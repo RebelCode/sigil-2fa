@@ -71,7 +71,13 @@ final class Schema {
 
 		dbDelta( $sql );
 		self::migrate_to_network();
-		Network::update_option( 'sigil_db_version', SIGIL_VERSION );
+
+		// The one option every request reads, so it loads with WordPress's own.
+		if ( Network::is_network() ) {
+			Network::update_option( 'sigil_db_version', SIGIL_VERSION );
+		} else {
+			update_option( 'sigil_db_version', SIGIL_VERSION, true );
+		}
 	}
 
 	/**
