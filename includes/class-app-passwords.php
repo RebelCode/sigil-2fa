@@ -103,7 +103,14 @@ final class App_Passwords {
 		}
 
 		$blocked = Policy::get()['block_app_passwords'];
-		foreach ( (array) $user->roles as $role ) {
+		$roles   = (array) $user->roles;
+		// Roles are per site, and a super admin runs every site on the network,
+		// including the ones where they hold none.
+		if ( Network::is_network() && is_super_admin( (int) $user->ID ) ) {
+			$roles[] = 'administrator';
+		}
+
+		foreach ( $roles as $role ) {
 			if ( ! is_string( $role ) || '' === $role ) {
 				continue;
 			}
